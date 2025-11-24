@@ -1,0 +1,35 @@
+meta {
+  name: Get Starlink By ID
+  type: http
+  seq: 2
+}
+
+get {
+  url: {{baseUrl}}/{{legacyVersion}}/starlink/5eed770f096e59000698560d
+  body: none
+  auth: none
+}
+
+tests {
+  test("Status code is 200", function() {
+    expect(res.status).to.equal(200);
+  });
+
+  test("Response is an object", function() {
+    expect(res.body).to.be.an('object');
+  });
+
+  test("Starlink has required fields", function() {
+    expect(res.body).to.have.property('spaceTrack');
+    expect(res.body).to.have.property('version');
+    expect(res.body).to.have.property('launch');
+  });
+
+  test("Response time is fast", function() {
+    expect(res.responseTime).to.be.below(2000);
+  });
+
+  test("Content-Type is JSON", function() {
+    expect(res.headers['content-type']).to.include('application/json');
+  });
+}

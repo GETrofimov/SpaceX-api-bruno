@@ -1,0 +1,40 @@
+meta {
+  name: Get Landpad By ID
+  type: http
+  seq: 2
+}
+
+get {
+  url: {{baseUrl}}/{{legacyVersion}}/landpads/5e9e3032383ecb6bb234e7ca
+  body: none
+  auth: none
+}
+
+tests {
+  test("Status code is 200", function() {
+    expect(res.status).to.equal(200);
+  });
+
+  test("Response is an object", function() {
+    expect(res.body).to.be.an('object');
+  });
+
+  test("Landpad has required fields", function() {
+    expect(res.body).to.have.property('name');
+    expect(res.body).to.have.property('status');
+    expect(res.body).to.have.property('type');
+  });
+
+  test("Has location data", function() {
+    expect(res.body).to.have.property('latitude');
+    expect(res.body).to.have.property('longitude');
+  });
+
+  test("Response time is fast", function() {
+    expect(res.responseTime).to.be.below(2000);
+  });
+
+  test("Content-Type is JSON", function() {
+    expect(res.headers['content-type']).to.include('application/json');
+  });
+}

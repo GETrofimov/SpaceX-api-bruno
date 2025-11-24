@@ -1,0 +1,58 @@
+meta {
+  name: Query History Events
+  type: http
+  seq: 3
+}
+
+post {
+  url: {{baseUrl}}/{{legacyVersion}}/history/query
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "query": {
+      "event_date_utc": {
+        "$gte": "2020-01-01"
+      }
+    },
+    "options": {
+      "sort": {
+        "event_date_utc": "desc"
+      },
+      "select": "title event_date_utc details"
+    }
+  }
+}
+
+tests {
+  test("Status code is 200", function() {
+    expect(res.status).to.equal(200);
+  });
+
+  test("Response has docs array", function() {
+    expect(res.body).to.have.property('docs');
+    expect(res.body.docs).to.be.an('array');
+  });
+
+  test("All events are from 2020 or later", function() {
+    res.body.docs.forEach(event => {
+      const eventDate = new Date(event.event_date_utc);
+      const cutoffDate = new Date('2020-01-01');
+      expect(eventDate.getTime()).to.be.greaterThan(cutoffDate.getTime());
+    });
+  });
+
+  test("Response has pagination info", function() {
+    expect(res.body).to.have.property('totalDocs');
+  });
+
+  test("Response time is reasonable", function() {
+    expect(res.responseTime).to.be.below(3000);
+  });
+
+  test("Content-Type is JSON", function() {
+    expect(res.headers['content-type']).to.include('application/json');
+  });
+}

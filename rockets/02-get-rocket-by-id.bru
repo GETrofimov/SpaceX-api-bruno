@@ -1,0 +1,62 @@
+meta {
+  name: Get Rocket By ID (Falcon 9)
+  type: http
+  seq: 2
+}
+
+get {
+  url: {{baseUrl}}/{{legacyVersion}}/rockets/5e9d0d95eda69973a809d1ec
+  body: none
+  auth: none
+}
+
+docs {
+  This request gets Falcon 9 rocket by its ID.
+  Falcon 9 ID: 5e9d0d95eda69973a809d1ec
+}
+
+tests {
+  test("Status code is 200", function() {
+    expect(res.status).to.equal(200);
+  });
+
+  test("Response is an object", function() {
+    expect(res.body).to.be.an('object');
+  });
+
+  test("Rocket has required fields", function() {
+    expect(res.body).to.have.property('name');
+    expect(res.body).to.have.property('type');
+    expect(res.body).to.have.property('active');
+    expect(res.body).to.have.property('stages');
+    expect(res.body).to.have.property('cost_per_launch');
+  });
+
+  test("Active is boolean", function() {
+    expect(res.body.active).to.be.a('boolean');
+  });
+
+  test("Stages is a number", function() {
+    expect(res.body.stages).to.be.a('number');
+    expect(res.body.stages).to.be.greaterThan(0);
+  });
+
+  test("Has dimensions", function() {
+    expect(res.body).to.have.property('height');
+    expect(res.body).to.have.property('diameter');
+    expect(res.body).to.have.property('mass');
+  });
+
+  test("Has engines info", function() {
+    expect(res.body).to.have.property('engines');
+    expect(res.body.engines).to.be.an('object');
+  });
+
+  test("Response time is fast", function() {
+    expect(res.responseTime).to.be.below(2000);
+  });
+
+  test("Content-Type is JSON", function() {
+    expect(res.headers['content-type']).to.include('application/json');
+  });
+}

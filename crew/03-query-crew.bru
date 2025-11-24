@@ -1,0 +1,52 @@
+meta {
+  name: Query Crew
+  type: http
+  seq: 3
+}
+
+post {
+  url: {{baseUrl}}/{{legacyVersion}}/crew/query
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "query": {
+      "agency": "NASA"
+    },
+    "options": {
+      "select": "name agency status launches"
+    }
+  }
+}
+
+tests {
+  test("Status code is 200", function() {
+    expect(res.status).to.equal(200);
+  });
+
+  test("Response has docs array", function() {
+    expect(res.body).to.have.property('docs');
+    expect(res.body.docs).to.be.an('array');
+  });
+
+  test("All crew members are from NASA", function() {
+    res.body.docs.forEach(member => {
+      expect(member.agency).to.equal('NASA');
+    });
+  });
+
+  test("Response has pagination info", function() {
+    expect(res.body).to.have.property('totalDocs');
+    expect(res.body).to.have.property('page');
+  });
+
+  test("Response time is reasonable", function() {
+    expect(res.responseTime).to.be.below(3000);
+  });
+
+  test("Content-Type is JSON", function() {
+    expect(res.headers['content-type']).to.include('application/json');
+  });
+}

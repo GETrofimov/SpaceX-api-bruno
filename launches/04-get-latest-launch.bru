@@ -1,0 +1,57 @@
+meta {
+  name: Get Latest Launch
+  type: http
+  seq: 4
+}
+
+get {
+  url: {{baseUrl}}/{{apiVersion}}/launches/latest
+  body: none
+  auth: none
+}
+
+tests {
+  test("Status code is 200", function() {
+    expect(res.status).to.equal(200);
+  });
+
+  test("Response is an object", function() {
+    expect(res.body).to.be.an('object');
+  });
+
+  test("Has launch details", function() {
+    expect(res.body).to.have.property('name');
+    expect(res.body).to.have.property('flight_number');
+    expect(res.body).to.have.property('date_utc');
+  });
+
+  test("Is not an upcoming launch", function() {
+    expect(res.body.upcoming).to.equal(false);
+  });
+
+  test("Launch has required fields", function() {
+    expect(res.body).to.have.property('rocket');
+    expect(res.body).to.have.property('success');
+    expect(res.body).to.have.property('cores');
+  });
+
+  test("Response time is fast", function() {
+    expect(res.responseTime).to.be.below(2000);
+  });
+
+  test("Content-Type is JSON", function() {
+    expect(res.headers['content-type']).to.include('application/json');
+  });
+}
+
+script:post-response {
+  // Save launch ID for use in other requests
+  if (res.body.id) {
+    bru.setEnvVar("lastLaunchId", res.body.id);
+  }
+
+  // Save flight number
+  if (res.body.flight_number) {
+    bru.setEnvVar("lastFlightNumber", res.body.flight_number);
+  }
+}

@@ -1,0 +1,41 @@
+meta {
+  name: Get All Capsules
+  type: http
+  seq: 1
+}
+
+get {
+  url: {{baseUrl}}/{{legacyVersion}}/capsules
+  body: none
+  auth: none
+}
+
+tests {
+  test("Status code is 200", function() {
+    expect(res.status).to.equal(200);
+  });
+
+  test("Response is an array", function() {
+    expect(res.body).to.be.an('array');
+  });
+
+  test("Array is not empty", function() {
+    expect(res.body.length).to.be.greaterThan(0);
+  });
+
+  test("Each capsule has required fields", function() {
+    res.body.forEach(capsule => {
+      expect(capsule).to.have.property('id');
+      expect(capsule).to.have.property('serial');
+      expect(capsule).to.have.property('status');
+    });
+  });
+
+  test("Response time is reasonable", function() {
+    expect(res.responseTime).to.be.below(3000);
+  });
+
+  test("Content-Type is JSON", function() {
+    expect(res.headers['content-type']).to.include('application/json');
+  });
+}

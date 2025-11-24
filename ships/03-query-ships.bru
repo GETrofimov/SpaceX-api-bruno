@@ -1,0 +1,51 @@
+meta {
+  name: Query Ships
+  type: http
+  seq: 3
+}
+
+post {
+  url: {{baseUrl}}/{{legacyVersion}}/ships/query
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "query": {
+      "active": true
+    },
+    "options": {
+      "select": "name type active home_port launches"
+    }
+  }
+}
+
+tests {
+  test("Status code is 200", function() {
+    expect(res.status).to.equal(200);
+  });
+
+  test("Response has docs array", function() {
+    expect(res.body).to.have.property('docs');
+    expect(res.body.docs).to.be.an('array');
+  });
+
+  test("All ships are active", function() {
+    res.body.docs.forEach(ship => {
+      expect(ship.active).to.equal(true);
+    });
+  });
+
+  test("Response has pagination info", function() {
+    expect(res.body).to.have.property('totalDocs');
+  });
+
+  test("Response time is reasonable", function() {
+    expect(res.responseTime).to.be.below(3000);
+  });
+
+  test("Content-Type is JSON", function() {
+    expect(res.headers['content-type']).to.include('application/json');
+  });
+}

@@ -1,0 +1,46 @@
+meta {
+  name: Query Payloads
+  type: http
+  seq: 3
+}
+
+post {
+  url: {{baseUrl}}/{{legacyVersion}}/payloads/query
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "query": {
+      "type": "Satellite"
+    },
+    "options": {
+      "limit": 10,
+      "select": "name type mass_kg orbit customers"
+    }
+  }
+}
+
+tests {
+  test("Status code is 200", function() {
+    expect(res.status).to.equal(200);
+  });
+
+  test("Response has docs array", function() {
+    expect(res.body).to.have.property('docs');
+    expect(res.body.docs).to.be.an('array');
+  });
+
+  test("Response has pagination info", function() {
+    expect(res.body).to.have.property('totalDocs');
+  });
+
+  test("Response time is reasonable", function() {
+    expect(res.responseTime).to.be.below(3000);
+  });
+
+  test("Content-Type is JSON", function() {
+    expect(res.headers['content-type']).to.include('application/json');
+  });
+}

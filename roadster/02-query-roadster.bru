@@ -1,0 +1,44 @@
+meta {
+  name: Query Roadster
+  type: http
+  seq: 2
+}
+
+post {
+  url: {{baseUrl}}/{{legacyVersion}}/roadster/query
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "query": {},
+    "options": {
+      "select": "name launch_date_utc earth_distance_km mars_distance_km speed_kph"
+    }
+  }
+}
+
+tests {
+  test("Status code is 200", function() {
+    expect(res.status).to.equal(200);
+  });
+
+  test("Response is an object", function() {
+    expect(res.body).to.be.an('object');
+  });
+
+  test("Has selected fields", function() {
+    expect(res.body).to.have.property('name');
+    expect(res.body).to.have.property('earth_distance_km');
+    expect(res.body).to.have.property('mars_distance_km');
+  });
+
+  test("Response time is fast", function() {
+    expect(res.responseTime).to.be.below(2000);
+  });
+
+  test("Content-Type is JSON", function() {
+    expect(res.headers['content-type']).to.include('application/json');
+  });
+}

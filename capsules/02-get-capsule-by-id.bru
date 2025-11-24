@@ -1,0 +1,40 @@
+meta {
+  name: Get Capsule By ID
+  type: http
+  seq: 2
+}
+
+get {
+  url: {{baseUrl}}/{{legacyVersion}}/capsules/5e9e2c5bf35918ed873b2664
+  body: none
+  auth: none
+}
+
+tests {
+  test("Status code is 200", function() {
+    expect(res.status).to.equal(200);
+  });
+
+  test("Response is an object", function() {
+    expect(res.body).to.be.an('object');
+  });
+
+  test("Capsule has required fields", function() {
+    expect(res.body).to.have.property('serial');
+    expect(res.body).to.have.property('status');
+    expect(res.body).to.have.property('type');
+  });
+
+  test("Has launches array", function() {
+    expect(res.body).to.have.property('launches');
+    expect(res.body.launches).to.be.an('array');
+  });
+
+  test("Response time is fast", function() {
+    expect(res.responseTime).to.be.below(2000);
+  });
+
+  test("Content-Type is JSON", function() {
+    expect(res.headers['content-type']).to.include('application/json');
+  });
+}

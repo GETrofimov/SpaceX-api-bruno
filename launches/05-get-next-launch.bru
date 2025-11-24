@@ -1,0 +1,45 @@
+meta {
+  name: Get Next Launch
+  type: http
+  seq: 5
+}
+
+get {
+  url: {{baseUrl}}/{{apiVersion}}/launches/next
+  body: none
+  auth: none
+}
+
+tests {
+  test("Status code is 200", function() {
+    expect(res.status).to.equal(200);
+  });
+
+  test("Response is an object", function() {
+    expect(res.body).to.be.an('object');
+  });
+
+  test("Has launch details", function() {
+    expect(res.body).to.have.property('name');
+    expect(res.body).to.have.property('flight_number');
+    expect(res.body).to.have.property('date_utc');
+  });
+
+  test("Returns next upcoming launch", function() {
+    expect(res.body.upcoming).to.equal(true);
+  });
+
+  test("Has future date", function() {
+    const launchDate = new Date(res.body.date_utc);
+    const now = new Date();
+    expect(launchDate.getTime()).to.be.greaterThan(now.getTime());
+  });
+
+  test("Response time is fast", function() {
+    expect(res.responseTime).to.be.below(2000);
+  });
+
+  test("Content-Type is JSON", function() {
+    expect(res.headers['content-type']).to.include('application/json');
+  });
+}

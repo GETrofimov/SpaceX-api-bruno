@@ -1,0 +1,67 @@
+meta {
+  name: Get Launch By ID
+  type: http
+  seq: 6
+}
+
+get {
+  url: {{baseUrl}}/{{apiVersion}}/launches/{{lastLaunchId}}
+  body: none
+  auth: none
+}
+
+docs {
+  Note: This request uses the lastLaunchId variable from the environment.
+  Make sure to run "Get Latest Launch" request first to populate this variable.
+
+  You can also replace {{lastLaunchId}} with a specific launch ID to test.
+}
+
+tests {
+  test("Status code is 200", function() {
+    expect(res.status).to.equal(200);
+  });
+
+  test("Response is an object", function() {
+    expect(res.body).to.be.an('object');
+  });
+
+  test("Object has required fields", function() {
+    expect(res.body).to.have.property('id');
+    expect(res.body).to.have.property('name');
+  });
+
+  test("Launch has required fields", function() {
+    expect(res.body).to.have.property('flight_number');
+    expect(res.body).to.have.property('date_utc');
+    expect(res.body).to.have.property('rocket');
+    expect(res.body).to.have.property('success');
+  });
+
+  test("Flight number is a number", function() {
+    expect(res.body.flight_number).to.be.a('number');
+  });
+
+  test("Date is valid ISO string", function() {
+    const date = new Date(res.body.date_utc);
+    expect(date.toString()).to.not.equal('Invalid Date');
+  });
+
+  test("Links object exists", function() {
+    expect(res.body).to.have.property('links');
+    expect(res.body.links).to.be.an('object');
+  });
+
+  test("Cores array exists", function() {
+    expect(res.body).to.have.property('cores');
+    expect(res.body.cores).to.be.an('array');
+  });
+
+  test("Response time is fast", function() {
+    expect(res.responseTime).to.be.below(1000);
+  });
+
+  test("Content-Type is JSON", function() {
+    expect(res.headers['content-type']).to.include('application/json');
+  });
+}

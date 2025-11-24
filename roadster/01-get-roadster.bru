@@ -1,0 +1,60 @@
+meta {
+  name: Get Roadster Info
+  type: http
+  seq: 1
+}
+
+get {
+  url: {{baseUrl}}/{{legacyVersion}}/roadster
+  body: none
+  auth: none
+}
+
+docs {
+  Returns information about Elon Musk's Tesla Roadster launched into space on Falcon Heavy's maiden flight.
+  The data is updated with current orbital parameters.
+}
+
+tests {
+  test("Status code is 200", function() {
+    expect(res.status).to.equal(200);
+  });
+
+  test("Response is an object", function() {
+    expect(res.body).to.be.an('object');
+  });
+
+  test("Roadster has required fields", function() {
+    expect(res.body).to.have.property('name');
+    expect(res.body).to.have.property('launch_date_utc');
+    expect(res.body).to.have.property('earth_distance_km');
+    expect(res.body).to.have.property('mars_distance_km');
+  });
+
+  test("Name includes Roadster", function() {
+    expect(res.body.name).to.include('Roadster');
+  });
+
+  test("Distances are numbers", function() {
+    expect(res.body.earth_distance_km).to.be.a('number');
+    expect(res.body.mars_distance_km).to.be.a('number');
+  });
+
+  test("Has speed data", function() {
+    expect(res.body).to.have.property('speed_kph');
+    expect(res.body.speed_kph).to.be.a('number');
+  });
+
+  test("Has orbit data", function() {
+    expect(res.body).to.have.property('periapsis_au');
+    expect(res.body).to.have.property('apoapsis_au');
+  });
+
+  test("Response time is fast", function() {
+    expect(res.responseTime).to.be.below(2000);
+  });
+
+  test("Content-Type is JSON", function() {
+    expect(res.headers['content-type']).to.include('application/json');
+  });
+}

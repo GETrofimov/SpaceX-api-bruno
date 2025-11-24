@@ -1,0 +1,35 @@
+meta {
+  name: Get Payload By ID
+  type: http
+  seq: 2
+}
+
+get {
+  url: {{baseUrl}}/{{legacyVersion}}/payloads/5eb0e4b5b6c3bb0006eeb1e1
+  body: none
+  auth: none
+}
+
+tests {
+  test("Status code is 200", function() {
+    expect(res.status).to.equal(200);
+  });
+
+  test("Response is an object", function() {
+    expect(res.body).to.be.an('object');
+  });
+
+  test("Payload has required fields", function() {
+    expect(res.body).to.have.property('name');
+    expect(res.body).to.have.property('type');
+    expect(res.body).to.have.property('mass_kg');
+  });
+
+  test("Response time is fast", function() {
+    expect(res.responseTime).to.be.below(2000);
+  });
+
+  test("Content-Type is JSON", function() {
+    expect(res.headers['content-type']).to.include('application/json');
+  });
+}

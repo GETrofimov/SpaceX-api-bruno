@@ -1,0 +1,96 @@
+meta {
+  name: Query Launches with Pagination
+  type: http
+  seq: 7
+}
+
+post {
+  url: {{baseUrl}}/{{apiVersion}}/launches/query
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "query": {
+      "success": true,
+      "upcoming": false
+    },
+    "options": {
+      "limit": 10,
+      "page": 1,
+      "sort": {
+        "flight_number": "desc"
+      },
+      "select": "name flight_number date_utc success upcoming rocket"
+    }
+  }
+}
+
+docs {
+  This endpoint supports MongoDB query syntax for advanced filtering.
+
+  Query examples:
+  - Filter by success: { "success": true }
+  - Filter by date range: { "date_utc": { "$gte": "2020-01-01", "$lte": "2020-12-31" } }
+  - Filter by rocket: { "rocket": "5e9d0d95eda69973a809d1ec" }
+
+  Options:
+  - limit: Number of results per page
+  - page: Page number
+  - sort: Sort order (1 for ascending, -1 for descending)
+  - select: Fields to include in response
+}
+
+tests {
+  test("Status code is 200", function() {
+    expect(res.status).to.equal(200);
+  });
+
+  test("Response has docs array", function() {
+    expect(res.body).to.have.property('docs');
+    expect(res.body.docs).to.be.an('array');
+  });
+
+  test("Page limit is respected", function() {
+    expect(res.body.docs.length).to.be.at.most(10);
+  });
+
+  test("All launches are successful", function() {
+    res.body.docs.forEach(launch => {
+      expect(launch.success).to.equal(true);
+    });
+  });
+
+  test("All launches are not upcoming", function() {
+    res.body.docs.forEach(launch => {
+      expect(launch.upcoming).to.equal(false);
+    });
+  });
+
+  test("Response has pagination info", function() {
+    expect(res.body).to.have.property('totalDocs');
+    expect(res.body).to.have.property('limit');
+    expect(res.body).to.have.property('page');
+    expect(res.body).to.have.property('totalPages');
+  });
+
+  test("Pagination data is valid", function() {
+    expect(res.body.totalDocs).to.be.a('number');
+    expect(res.body.page).to.be.a('number');
+    expect(res.body.totalPages).to.be.a('number');
+  });
+
+  test("Has navigation flags", function() {
+    expect(res.body).to.have.property('hasNextPage');
+    expect(res.body).to.have.property('hasPrevPage');
+  });
+
+  test("Response time is reasonable", function() {
+    expect(res.responseTime).to.be.below(3000);
+  });
+
+  test("Content-Type is JSON", function() {
+    expect(res.headers['content-type']).to.include('application/json');
+  });
+}
