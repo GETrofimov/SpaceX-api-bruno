@@ -10,19 +10,26 @@ get {
   auth: none
 }
 
+script:post-response {
+  // If the response is a non-empty array, save the first event's id
+  if (Array.isArray(res.body) && res.body.length > 0 && res.body[0].id) {
+    bru.setEnvVar("historyEventId", res.body[0].id);
+  }
+}
+
 tests {
   test("Status code is 200", function() {
     expect(res.status).to.equal(200);
   });
-
+  
   test("Response is an array", function() {
     expect(res.body).to.be.an('array');
   });
-
+  
   test("Array is not empty", function() {
     expect(res.body.length).to.be.greaterThan(0);
   });
-
+  
   test("Each event has required fields", function() {
     res.body.forEach(event => {
       expect(event).to.have.property('id');
@@ -30,11 +37,11 @@ tests {
       expect(event).to.have.property('event_date_utc');
     });
   });
-
+  
   test("Response time is reasonable", function() {
     expect(res.responseTime).to.be.below(3000);
   });
-
+  
   test("Content-Type is JSON", function() {
     expect(res.headers['content-type']).to.include('application/json');
   });

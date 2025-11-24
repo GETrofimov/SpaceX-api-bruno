@@ -33,3 +33,18 @@ tests {
     expect(res.headers['content-type']).to.include('application/json');
   });
 }
+
+script:post-response {
+  if (Array.isArray(res.body) && res.body.length > 0) {
+    const candidates = res.body.filter(item => item && !isNaN(Number(item.flight_number)));
+    if (candidates.length > 0) {
+      const min = candidates.reduce((a, b) => {
+        return Number(a.flight_number) <= Number(b.flight_number) ? a : b;
+      });
+
+      if (min && min.id) {
+        bru.setEnvVar('nextLaunchId', min.id);
+      }
+    }
+  }
+}

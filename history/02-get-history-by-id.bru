@@ -5,7 +5,7 @@ meta {
 }
 
 get {
-  url: {{baseUrl}}/{{legacyVersion}}/history/5f6fb2600531e60006245e21
+  url: {{baseUrl}}/{{legacyVersion}}/history/{{historyEventId}}
   body: none
   auth: none
 }
@@ -14,26 +14,26 @@ tests {
   test("Status code is 200", function() {
     expect(res.status).to.equal(200);
   });
-
+  
   test("Response is an object", function() {
     expect(res.body).to.be.an('object');
   });
-
+  
   test("Event has required fields", function() {
     expect(res.body).to.have.property('title');
     expect(res.body).to.have.property('event_date_utc');
     expect(res.body).to.have.property('details');
   });
-
+  
   test("Event date is valid", function() {
     const date = new Date(res.body.event_date_utc);
     expect(date.toString()).to.not.equal('Invalid Date');
   });
-
+  
   test("Response time is fast", function() {
     expect(res.responseTime).to.be.below(2000);
   });
-
+  
   test("Content-Type is JSON", function() {
     expect(res.headers['content-type']).to.include('application/json');
   });

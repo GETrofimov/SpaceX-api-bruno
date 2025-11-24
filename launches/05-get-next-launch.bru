@@ -29,10 +29,14 @@ tests {
     expect(res.body.upcoming).to.equal(true);
   });
 
-  test("Has future date", function() {
-    const launchDate = new Date(res.body.date_utc);
-    const now = new Date();
-    expect(launchDate.getTime()).to.be.greaterThan(now.getTime());
+  test("Is the next launch", function() {
+    // Compare the returned launch id with the nextLaunchId from environment
+    const expected = (typeof bru !== 'undefined' && bru.getEnvVar)
+      ? bru.getEnvVar('nextLaunchId')
+      : '{{nextLaunchId}}';
+
+    expect(res.body).to.have.property('id');
+    expect(String(res.body.id)).to.equal(String(expected));
   });
 
   test("Response time is fast", function() {
